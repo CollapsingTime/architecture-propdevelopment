@@ -1,0 +1,100 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all-ingress
+  namespace: networkpolicies
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all-egress
+  namespace: networkpolicies
+spec:
+  podSelector: {}
+  policyTypes:
+  - Egress
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: networkpolicies
+spec:
+  podSelector: {}
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - port: 53
+      protocol: UDP
+    - port: 53
+      protocol: TCP
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-front-back-api
+  namespace: networkpolicies
+spec:
+  podSelector:
+    matchExpressions:
+    - key: role
+      operator: In
+      values: ["front-end", "back-end-api"]
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - podSelector:
+        matchExpressions:
+        - key: role
+          operator: In
+          values: ["front-end", "back-end-api"]
+  egress:
+  - to:
+    - podSelector:
+        matchExpressions:
+        - key: role
+          operator: In
+          values: ["front-end", "back-end-api"]
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-admin-front-admin-back
+  namespace: networkpolicies
+spec:
+  podSelector:
+    matchExpressions:
+    - key: role
+      operator: In
+      values: ["admin-front-end", "admin-back-end-api"]
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - podSelector:
+        matchExpressions:
+        - key: role
+          operator: In
+          values: ["admin-front-end", "admin-back-end-api"]
+  egress:
+  - to:
+    - podSelector:
+        matchExpressions:
+        - key: role
+          operator: In
+          values: ["admin-front-end", "admin-back-end-api"]
